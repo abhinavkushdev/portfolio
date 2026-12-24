@@ -32,11 +32,12 @@ const projectDetails = {
 
 const toast = document.getElementById('toast');
 const portfolioShareUrl = 'https://abhinav-kushwaha.vercel.app/';
+const qrDestination = 'https://portfolio-abhinav01.vercel.app/';
 const mobileQrImage = document.getElementById('mobile-qr-code');
 let toastTimer;
 
 if (mobileQrImage) {
-    const qrData = encodeURIComponent(portfolioShareUrl);
+    const qrData = encodeURIComponent(qrDestination);
     mobileQrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${qrData}&charset-source=UTF-8&margin=0`;
     mobileQrImage.alt = 'QR code to open this website on mobile';
 }
@@ -50,6 +51,43 @@ const showToast = (message) => {
 
 const shareMenu = document.getElementById('share-menu');
 const shareButton = document.getElementById('share-button');
+const themeSwitch = document.getElementById('theme-switch');
+const themeStorageKey = 'portfolio-theme';
+
+const readThemePreference = () => {
+    try {
+        return localStorage.getItem(themeStorageKey);
+    } catch {
+        return null;
+    }
+};
+
+const saveThemePreference = (theme) => {
+    try {
+        localStorage.setItem(themeStorageKey, theme);
+    } catch {
+        // Keep the selected theme for the current page view if storage is unavailable.
+    }
+};
+
+const setTheme = (isNight) => {
+    const themeIcon = themeSwitch?.querySelector('.theme-switch-icon');
+    const themeLabel = themeSwitch?.querySelector('.theme-switch-label');
+    document.body.classList.toggle('theme-night', isNight);
+    themeSwitch?.setAttribute('aria-pressed', String(isNight));
+    themeSwitch?.setAttribute('aria-label', isNight ? 'Switch to day mode' : 'Switch to night mode');
+    if (themeIcon) themeIcon.textContent = isNight ? '☀' : '☾';
+    if (themeLabel) themeLabel.textContent = isNight ? 'Day' : 'Night';
+};
+
+const savedTheme = readThemePreference();
+setTheme(savedTheme === 'night');
+
+themeSwitch?.addEventListener('click', () => {
+    const isNight = !document.body.classList.contains('theme-night');
+    setTheme(isNight);
+    saveThemePreference(isNight ? 'night' : 'day');
+});
 
 const copyPortfolioUrl = async () => {
     try {
